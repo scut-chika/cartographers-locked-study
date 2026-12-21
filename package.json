@@ -1,0 +1,1 @@
+{"description":"The Cartographer's Locked Study — a single-room escape game that plays offline in a desktop browser.","engines":{"node":">=22"},"license":"MIT","name":"cartographers-locked-study","private":true,"scripts":{"build":"MAKEFUN_OUTPUT_DIR=out node main.ts","serve":"node serve.ts","test":"node tests/build.test.mjs"},"type":"module","version":"1.0.0"}
