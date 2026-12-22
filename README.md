@@ -27,10 +27,12 @@ double-click.)
 - **Click objects** in the room to examine them — bookshelf, star chart,
   painting, desk, safe, door, and more. Hovering (or tabbing) highlights
   each hotspot with a label.
-- **Three locks** stand between you and the night air:
+- **Four locks** stand between you and the night air:
   1. a desk drawer with a **3-digit dial lock**,
   2. a wall safe with a **4-digit keypad**,
-  3. the study door, whose rusted lock needs a key — and oil.
+  3. a **celestial star seal** on the door — three stars lit in the
+     star chart's order,
+  4. the study door itself, whose rusted lock needs a key — and oil.
 - **Inventory:** found items appear in the bar at the bottom. Click an item
   to examine it; select one item, then click another to **combine** them.
   A selected item can also be used by clicking a hotspot in the room.

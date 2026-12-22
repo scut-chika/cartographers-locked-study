@@ -28,7 +28,7 @@ focusable) sit over the art, each with a hover/focus highlight and label:
 | Wall clock | centre-top | flavour + hint echo ("memory runs backwards") |
 | Painting | right-top | **clue 2:** plaque "Lighthouse first lit — 1893" |
 | Wall safe | right | **Lock 2:** 4-digit keypad |
-| Study door | far right | **Lock 3:** rusted lock, final exit |
+| Study door | far right | **Locks 3+4:** celestial star seal over a rusted lock, final exit |
 | Map on desk | centre | **clue 2 instruction:** "the lighthouse year, read backwards" |
 | Desk drawer | centre | **Lock 1:** 3-digit dial lock |
 | Desk lamp | centre | interactive flavour: toggles the lamp glow |
@@ -42,8 +42,8 @@ swings open with light spilling in on the win.
 
 ## Puzzle chain (with solutions)
 
-All three locks are independent enough to attempt in any order for locks 1
-and 2; lock 3 requires the outputs of both. Every solution is derivable
+Locks 1 and 2 can be attempted in any order; lock 3 (the star seal)
+needs the oiled key in hand, and lock 4 requires everything before it. Every solution is derivable
 from at least two in-room sources.
 
 ### Lock 1 — Desk drawer, 3-digit dials → `417`
@@ -65,7 +65,17 @@ from at least two in-room sources.
   the rug, stamped 1893).
 - Solution: 1893 reversed = **3981**. Reward: the **Brass Key**.
 
-### Lock 3 — Study door, rusted lock → combine, then unlock
+### Lock 3 — Celestial star seal → Northern, Southern, Coastal
+
+- A brass seal guards the door's keyhole: three stars in gold, teal and
+  coral. The star chart circles the same three stars in the same colours
+  and lists its survey routes in order: **Northern · Southern · Coastal**.
+- With the Oiled Brass Key in hand, clicking the door opens the seal
+  panel. Light the stars in chart order; a wrong press gutters them all
+  out with explicit feedback. Reward: the seal rings open, golden light
+  leaks under the door, and the keyhole is reachable.
+
+### Lock 4 — Study door, rusted lock → combine, then unlock
 
 - Examining the door states the problem: the lock is furred with rust and
   a dry key would snap. Trying the dry Brass Key is rejected with explicit
@@ -127,7 +137,7 @@ The game logic is split into ES modules with one job each, loaded by
 | Module | Job |
 | --- | --- |
 | `src/state.js` | game state, hint-stage derivation, scoring, rank |
-| `src/puzzles.js` | the three lock codes and the clues that solve them |
+| `src/puzzles.js` | the four lock codes/orders and the clues that solve them |
 | `src/inventory.js` | item catalog, combine rules, inventory bar rendering |
 | `src/audio.js` | `SoundPlayer`: all WebAudio effects |
 | `src/panels.js` | modal panels, focus trap, dial/keypad builders |
@@ -171,7 +181,7 @@ mistyped codes and a dry-key attempt along the way).
   screenshot against the gate caps (bytes and dimensions), and re-checks
   the offline/no-external-URL rule.
 - Scripted browser playtests (headless Chrome) click through the full
-  solution path to the win screen, verify that all three locks reject
+  solution path to the win screen, verify that all four locks reject
   wrong inputs and accept correct ones, verify hint tiers and the
   possession-based hint stages, verify the modal focus trap and focus
   return, and assert that the page makes no non-local network requests.
