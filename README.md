@@ -71,9 +71,9 @@ included.
 
 ## Screenshots
 
-| Room overview | Clue + inventory | Safe keypad | Escape |
+| Room overview | Drawer dials | Safe keypad | Escape |
 | --- | --- | --- | --- |
-| ![Room overview](screenshots/01-room-overview.png) | ![Clue examine view](screenshots/02-clue-and-inventory.png) | ![Safe keypad](screenshots/03-safe-keypad.png) | ![Win screen](screenshots/04-win-screen.png) |
+| ![Room overview](screenshots/01-room-overview.png) | ![Drawer dials](screenshots/02-drawer-dials.png) | ![Safe keypad](screenshots/03-safe-keypad.png) | ![Win screen](screenshots/04-win-screen.png) |
 
 ## Project layout
 
