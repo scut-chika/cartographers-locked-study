@@ -7,6 +7,8 @@ export function createInitialState() {
     drawerOpen: false,
     safeOpen: false,
     doorOpen: false,
+    sealOpen: false,
+    sealProgress: [],
     takenOil: false,
     takenKey: false,
     takenCoin: false,
@@ -14,7 +16,7 @@ export function createInitialState() {
     selectedItemId: null,
     moves: 0,
     hintsUsed: 0,
-    hintTierByStage: { drawer: 0, "take-oil": 0, safe: 0, "take-key": 0, combine: 0, door: 0 },
+    hintTierByStage: { drawer: 0, "take-oil": 0, safe: 0, "take-key": 0, combine: 0, seal: 0, door: 0 },
     dialValues: [0, 0, 0],
     keypadEntry: "",
     startedAt: Date.now(),
@@ -70,6 +72,7 @@ export function deriveHintStage() {
   if (!state.drawerOpen) return "drawer";
   if (!state.safeOpen) return "safe";
   if (!hasItem("oiled-key")) return "combine";
+  if (!state.sealOpen) return "seal";
   return "door";
 }
 
@@ -96,6 +99,8 @@ export function snapshotGameState() {
     drawerOpen: state.drawerOpen,
     safeOpen: state.safeOpen,
     doorOpen: state.doorOpen,
+    sealOpen: state.sealOpen,
+    sealProgress: [...state.sealProgress],
     inventory: [...state.inventory],
     selected: state.selectedItemId,
     moves: state.moves,

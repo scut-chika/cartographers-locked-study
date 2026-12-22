@@ -153,6 +153,19 @@ export function buildSafeKeypadHtml(enteredDigits) {
     + '</div><p class="feedback" aria-live="polite"></p>';
 }
 
+/* ---------------- celestial seal builder ---------------- */
+
+/** The three seal stars as big pressable buttons, lit ones glowing. */
+export function buildStarSealHtml(stars, litStarIds) {
+  const buttons = stars.map((star) => {
+    const lit = litStarIds.includes(star.id);
+    return '<button type="button" class="seal-star' + (lit ? " lit" : "") + '" data-star="' + star.id
+      + '" style="--star:' + star.color + '" aria-label="Press the ' + star.name + (lit ? " (lit)" : "") + '">'
+      + '<span class="seal-glyph">★</span><span class="seal-name">' + star.name.replace(" Star", "") + "</span></button>";
+  }).join("");
+  return '<div class="seal-stars">' + buttons + '</div><p class="feedback" aria-live="polite"></p>';
+}
+
 export function syncKeypadDisplays(enteredDigits) {
   [0, 1, 2, 3].forEach((index) => {
     const element = document.querySelector("#slot-" + index);

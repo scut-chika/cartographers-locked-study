@@ -13,6 +13,7 @@ export const HINT_STAGE_NAMES = {
   safe: "the wall safe",
   "take-key": "the open wall safe",
   combine: "the rusted door lock",
+  seal: "the celestial star seal",
   door: "the study door",
 };
 
@@ -41,6 +42,11 @@ export const HINT_TIERS_BY_STAGE = {
     "You have everything you need for the door — but not in the right form yet.",
     "The door lock is rusted. A dry key would snap in it. Something in your inventory fixes rust.",
     "Select the Oil Can, then click the Brass Key to combine them into the Oiled Brass Key. Then use it on the door.",
+  ],
+  seal: [
+    "The oiled key is ready, but a brass star seal guards the keyhole. Three stars, one order.",
+    "The star chart circles three bright stars and lists its routes in order: Northern, Southern, Coastal.",
+    "Click the study door, then light the seal's stars in order: Northern (gold), Southern (teal), Coastal (coral).",
   ],
   door: [
     "The oiled key is ready. The door is the last lock.",

@@ -1,5 +1,5 @@
 // main.js — wiring for The Cartographer's Locked Study: the timer and
-// stats, hotspot examination, the three lock interactions, the door
+// stats, hotspot examination, the four lock interactions, the door
 // finale, top-bar buttons, and game start/restart. State lives in
 // state.js, codes and clues in puzzles.js, items in inventory.js,
 // sounds in audio.js, panel mechanics in panels.js, hints in hints.js.
@@ -8,13 +8,14 @@ import { soundPlayer } from "./audio.js";
 import { openHintPanel } from "./hints.js";
 import { combineInventoryItems, itemDescription, itemName, renderInventoryBar } from "./inventory.js";
 import {
-  buildDialLockHtml, buildSafeKeypadHtml, closePanel, installPanelKeyboardHandlers,
+  buildDialLockHtml, buildSafeKeypadHtml, buildStarSealHtml, closePanel, installPanelKeyboardHandlers,
   onPanelBodyClick, openPanel, setPanelFeedback, shakeOpenPanel,
   syncDialDisplays, syncKeypadDisplays,
 } from "./panels.js";
 import {
   drawerCodeExplanation, fullSolutionSummary, isCorrectDrawerCode,
-  isCorrectSafeCode, RUSTED_LOCK_EXPLANATION, safeCodeExplanation,
+  isCorrectSafeCode, isCorrectSealPress, RUSTED_LOCK_EXPLANATION,
+  safeCodeExplanation, SEAL_STARS, sealExplanation,
 } from "./puzzles.js";
 import {
   addItemToInventory, clearItemSelection, computeEscapeScore, countMove,
@@ -51,6 +52,7 @@ function updateEscapePlanChecklist() {
   };
   setObjective("#obj-drawer", state.drawerOpen);
   setObjective("#obj-safe", state.safeOpen);
+  setObjective("#obj-seal", state.sealOpen);
   setObjective("#obj-door", state.doorOpen);
 }
 
@@ -144,6 +146,7 @@ function openDrawerPanel() {
           label: "Take the Oil Can", id: "act-take-oil", primary: true,
           onClick: () => {
             state.takenOil = true;
+            sceneElement.classList.add("oil-taken");
             countMoveAndRenderStats();
             addItemToInventory("oil-can");
             refreshInventoryBar();
@@ -206,6 +209,7 @@ function openSafePanel() {
           label: "Take the Brass Key", id: "act-take-key", primary: true,
           onClick: () => {
             state.takenKey = true;
+            sceneElement.classList.add("key-taken");
             countMoveAndRenderStats();
             addItemToInventory("brass-key");
             refreshInventoryBar();
@@ -253,9 +257,60 @@ function attemptSafeCode() {
   }
 }
 
-/* ---------------- lock 3: the rusted study door ---------------- */
+/* ---------------- lock 3: the celestial star seal ---------------- */
+
+function syncSealArt() {
+  document.querySelectorAll(".seal-star-art").forEach((el) => {
+    const star = SEAL_STARS.find((s) => s.id === el.dataset.sealStar);
+    const lit = state.sealOpen || state.sealProgress.includes(star.id);
+    el.setAttribute("fill", lit ? star.color : "#5d4a26");
+    el.classList.toggle("lit", lit);
+  });
+}
+
+function openSealPanel() {
+  openPanel({
+    title: "Celestial Star Seal",
+    bodyHtml: "<p>A brass seal guards the keyhole: three stars — <b style=\"color:#e8c35a\">gold</b>, "
+      + "<b style=\"color:#5fc9b8\">teal</b> and <b style=\"color:#e07a6a\">coral</b> — must be lit in the right order. "
+      + "The star chart on the wall circles the same three stars and lists its routes in order.</p>"
+      + buildStarSealHtml(SEAL_STARS, state.sealProgress),
+    actions: [{ label: "Step back", id: "act-close", onClick: closePanel }],
+  });
+}
+
+function pressSealStar(starId) {
+  countMoveAndRenderStats();
+  if (isCorrectSealPress(state.sealProgress, starId)) {
+    state.sealProgress.push(starId);
+    soundPlayer.playPickupChime();
+    syncSealArt();
+    if (state.sealProgress.length === SEAL_STARS.length) {
+      state.sealOpen = true;
+      sceneElement.classList.add("seal-open");
+      updateEscapePlanChecklist();
+      soundPlayer.playUnlockChime();
+      setPanelFeedback("The third star flares — the seal rings open and golden light leaks under the door.", "good");
+      showToast("The star seal clicks open — " + sealExplanation(), "good");
+      setTimeout(openDoorPanel, 900);
+    } else {
+      openSealPanel();
+      setPanelFeedback("A star flares and holds its light. " + (SEAL_STARS.length - state.sealProgress.length) + " to go.", "good");
+    }
+  } else {
+    state.sealProgress = [];
+    syncSealArt();
+    soundPlayer.playErrorBuzz();
+    shakeOpenPanel();
+    openSealPanel();
+    setPanelFeedback("The stars gutter out. Wrong order — the chart lists its routes Northern, Southern, Coastal.", "bad");
+  }
+}
+
+/* ---------------- lock 4: the rusted study door ---------------- */
 
 function openDoorPanel() {
+  if (!state.sealOpen && hasItem("oiled-key")) { openSealPanel(); return; }
   if (hasItem("oiled-key")) {
     openPanel({
       title: "Study Door",
@@ -295,7 +350,7 @@ function openDoorPanel() {
   } else {
     openPanel({
       title: "Study Door",
-      bodyHtml: "<p>The study door, locked fast. " + RUSTED_LOCK_EXPLANATION + " You will need the right key, and oil to make it turn.</p>",
+      bodyHtml: "<p>The study door, locked fast — and guarded by a brass <b>star seal</b> over the keyhole. " + RUSTED_LOCK_EXPLANATION + " You will need the right key, oil to make it turn, and the seal lit in the chart\u2019s order.</p>",
     });
   }
 }
@@ -346,7 +401,7 @@ const EXAMINE_PANELS = {
     title: "Star Chart",
     bodyHtml: "<p>A hand-inked star chart, red circles marking three bright stars. In the margin, three survey routes are listed in order:</p>"
       + '<div class="clue"><b>Northern Skies · Southern Skies · Coastal Charts</b></div>'
-      + "<p>Someone planned their reading — and their locks — in exactly this order.</p>",
+      + "<p>Gold, teal, coral — the same three stars set into the brass seal on the study door. Someone planned their reading — and their locks — in exactly this order.</p>",
   }),
   clock: () => {
     soundPlayer.playClockTick();
@@ -408,7 +463,7 @@ function onHotspotClicked(hotspotName) {
   soundPlayer.playClick();
   countMoveAndRenderStats();
   // Using a selected item on a hotspot.
-  if (state.selectedItemId === "oiled-key" && hotspotName === "door") { closePanel(); unlockStudyDoor(); return; }
+  if (state.selectedItemId === "oiled-key" && hotspotName === "door" && state.sealOpen) { closePanel(); unlockStudyDoor(); return; }
   if (state.selectedItemId === "brass-key" && hotspotName === "door") { openDoorPanel(); return; }
   if (state.selectedItemId === "oil-can" && hotspotName === "door") {
     showToast("Oil alone opens nothing — but oil on the brass key would. Combine the Oil Can with the Brass Key in your inventory.", "bad");
@@ -427,7 +482,8 @@ function onHotspotClicked(hotspotName) {
 function restartGame() {
   resetGameState();
   soundPlayer.setEnabled(state.soundOn);
-  sceneElement.classList.remove("drawer-open", "safe-open", "door-open", "lamp-dim");
+  sceneElement.classList.remove("drawer-open", "safe-open", "seal-open", "door-open", "lamp-dim", "oil-taken", "key-taken");
+  syncSealArt();
   syncDialDisplays(state.dialValues);
   refreshInventoryBar();
   renderStats();
@@ -465,7 +521,9 @@ function startGame() {
     const dialButton = event.target.closest("[data-dial]");
     if (dialButton) { turnDrawerDial(Number(dialButton.dataset.dial), Number(dialButton.dataset.dir)); return; }
     const keyButton = event.target.closest("[data-key]");
-    if (keyButton) pressSafeKeypadKey(keyButton.dataset.key);
+    if (keyButton) { pressSafeKeypadKey(keyButton.dataset.key); return; }
+    const starButton = event.target.closest("[data-star]");
+    if (starButton) pressSealStar(starButton.dataset.star);
   });
   refreshInventoryBar();
   renderStats();
